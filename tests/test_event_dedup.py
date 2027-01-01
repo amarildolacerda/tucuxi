@@ -38,7 +38,7 @@ class _FakeStorage:
     def __init__(self):
         self.added = []
         self.pruned = []
-    def add_camera_thumbnail(self, camera_id, path, event_type, event_id=None):
+    def add_camera_thumbnail(self, camera_id, path, event_type, event_id=None, timestamp=None):
         self.added.append((camera_id, path, event_type))
     def prune_camera_thumbnails(self, camera_id, keep=None, max_age_days=None):
         self.pruned.append(camera_id)
