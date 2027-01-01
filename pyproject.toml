@@ -24,6 +24,8 @@ dependencies = [
   "python-dotenv",
   "requests",
   "paho-mqtt",
+  "pyyaml",
+  "onvif-zeep",
 ]
 
 [project.optional-dependencies]
