@@ -76,12 +76,12 @@ def test_mqtt_handler_motion_state_on_off(monkeypatch):
     monkeypatch.setattr("src.alerts.publish.single", fake_publish_single)
 
     mqtt_handler({"camera_id": "1", "event_type": "motion_detected"})
-    state_calls = [c for c in all_calls if c["topic"] == "secur/secur_cam1/state"]
+    state_calls = [c for c in all_calls if c["topic"] == "tucuxi/camera/cam1/state"]
     assert state_calls and state_calls[-1]["payload"] == "ON"
 
     all_calls.clear()
     mqtt_handler({"camera_id": "1", "event_type": "no_motion"})
-    state_calls = [c for c in all_calls if c["topic"] == "secur/secur_cam1/state"]
+    state_calls = [c for c in all_calls if c["topic"] == "tucuxi/camera/cam1/state"]
     assert state_calls and state_calls[-1]["payload"] == "OFF"
 
 
@@ -122,11 +122,11 @@ def test_motion_discovery_uses_on_off_payloads(monkeypatch):
     monkeypatch.setattr(_mqtt, "Client", FakeClient)
     mqtt_register_device([{"id": 1, "name": "Cam", "zone": "Geral"}])
 
-    config = _json.loads(published["homeassistant/binary_sensor/secur_cam1_motion/config"])
-    assert config["state_topic"] == "secur/secur_cam1/state"
+    config = _json.loads(published["homeassistant/binary_sensor/cam_motion/config"])
+    assert config["state_topic"] == "tucuxi/camera/cam/state"
     assert config["payload_on"] == "ON"
     assert config["payload_off"] == "OFF"
-    assert published["secur/secur_cam1/state"] == "OFF"
+    assert published["tucuxi/camera/cam/state"] == "OFF"
 
 
 def test_mqtt_handler_publishes(monkeypatch):
