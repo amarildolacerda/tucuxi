@@ -13,7 +13,7 @@ def test_build_prediction_payload_shape():
 
 def test_build_discovery_config_points_to_state_topic():
     cfg = build_discovery_config("rosa")
-    assert cfg["state_topic"] == "tucuxi/predictions/rosa"
+    assert cfg["state_topic"] == "tucuxi/camera/rosa/prediction"
     assert cfg["value_template"] == "{{ value_json.probabilidade }}"
     assert cfg["expire_after"] == 1800
     assert cfg["unique_id"] == "tucuxi_rosa_prediction"
@@ -25,5 +25,5 @@ def test_publish_prediction_retain_true(monkeypatch):
     monkeypatch.setattr(pub.publish, "single",
                         lambda topic, payload, **kw: calls.append((topic, kw)))
     pub.publish_prediction("127.0.0.1", 1883, None, "rosa", {"schema_version": 1})
-    assert calls[0][0] == "tucuxi/predictions/rosa"
+    assert calls[0][0] == "tucuxi/camera/rosa/prediction"
     assert calls[0][1].get("retain") is True
