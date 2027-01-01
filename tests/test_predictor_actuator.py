@@ -1,10 +1,25 @@
 from src.predictor.predictor import actuator, ha_client
-from src.predictor.predictor.entity_map import DEFAULT_ENTITY_MAP
+
+# Mapa de teste: o ENTITY_MAP virou genérico (zonas de exemplo);
+# estes testes exercitam o comportamento com entidades concretas.
+ENTITY_MAP = {
+    "rosa": {"camera_id": "rosa", "alias_of": None, "layer": "L2_seguranca",
+             "ha_sensor": None, "ha_actuator": "switch.aspersor_rosa",
+             "default_duration_sec": 300, "alarm_required": True,
+             "modos_ativos": ["armed_home", "armed_away"], "cooldown_sec": 900},
+    "acesso_jardim": {"alias_of": "rosa"},
+    "portao_entrada": {"camera_id": "portao_entrada", "alias_of": None,
+                       "layer": "L1_perimetro", "ha_sensor": None,
+                       "ha_actuator": "light.perimetral",
+                       "default_duration_sec": 300, "alarm_required": False,
+                       "modos_ativos": ["armed_home", "armed_away"],
+                       "cooldown_sec": 300},
+}
 
 
 def test_armed_rosa_motion_returns_aspersor_command():
     cmd = actuator.decide_action("rosa", "armed_home", "motion_detected",
-                                 DEFAULT_ENTITY_MAP, {}, None, 1000.0,
+                                 ENTITY_MAP, {}, None, 1000.0,
                                  motivo="pessoa na rosa + alarme armado")
     assert cmd is not None
     assert cmd["target_entity"] == "switch.aspersor_rosa"
@@ -15,31 +30,31 @@ def test_armed_rosa_motion_returns_aspersor_command():
 
 def test_disarmed_suppresses_alarm_required():
     cmd = actuator.decide_action("rosa", "disarmed", "motion_detected",
-                                 DEFAULT_ENTITY_MAP, {}, None, 1000.0)
+                                 ENTITY_MAP, {}, None, 1000.0)
     assert cmd is None
 
 
 def test_l1_portao_fires_without_alarm_but_still_needs_armed_or_away():
     assert actuator.decide_action("portao_entrada", "armed_home", "motion_detected",
-                                  DEFAULT_ENTITY_MAP, {}, None, 1000.0) is not None
+                                  ENTITY_MAP, {}, None, 1000.0) is not None
     assert actuator.decide_action("portao_entrada", "disarmed", "motion_detected",
-                                  DEFAULT_ENTITY_MAP, {}, None, 1000.0) is None
+                                  ENTITY_MAP, {}, None, 1000.0) is None
 
 
 def test_inhibitors_block_action():
     cmd = actuator.decide_action("rosa", "armed_home", "motion_detected",
-                                 DEFAULT_ENTITY_MAP,
+                                 ENTITY_MAP,
                                  {"chuva": True}, None, 1000.0)
     assert cmd is None
     cmd2 = actuator.decide_action("rosa", "armed_home", "motion_detected",
-                                  DEFAULT_ENTITY_MAP,
+                                  ENTITY_MAP,
                                   {"identidade_conhecida": True}, None, 1000.0)
     assert cmd2 is None
 
 
 def test_cooldown_blocks_repeat():
     cmd = actuator.decide_action("rosa", "armed_home", "motion_detected",
-                                 DEFAULT_ENTITY_MAP, {}, 500.0, 1000.0)
+                                 ENTITY_MAP, {}, 500.0, 1000.0)
     assert cmd is None
 
 
