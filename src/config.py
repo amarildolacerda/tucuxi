@@ -25,13 +25,9 @@ APP_VERSION = "1.1.0"
 # GitHub repo for OTA updates (owner/repo format)
 GITHUB_REPO_SLUG = os.getenv("GITHUB_REPO_SLUG", "amarildolacerda/tucuxi")
 
-DEFAULT_CAMERAS = [
-    {
-        "name": "Camera 1",
-        "source": "rtsp://admin:123456@192.168.1.104:554/stream",
-        "zone": "entrada",
-    }
-]
+# Sem câmera de exemplo: credencial padrão no código é risco em instalação
+# manual. Câmeras são cadastradas pelo painel após o setup.
+DEFAULT_CAMERAS = []
 
 MOTION_MIN_AREA = int(os.getenv("MOTION_MIN_AREA", "5000"))
 MOTION_PERSIST_FRAMES = int(os.getenv("MOTION_PERSIST_FRAMES", "3"))
