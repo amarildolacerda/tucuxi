@@ -1,6 +1,7 @@
 # tests/test_update.py
 import pytest
 from unittest.mock import patch, MagicMock
+from src.config import APP_VERSION
 from src.update import UpdateManager
 
 
@@ -10,7 +11,7 @@ class TestUpdateManager:
 
     def test_initial_state(self):
         status = self.um.get_status()
-        assert status["current_version"] == "1.0.0"
+        assert status["current_version"] == APP_VERSION
         assert status["update_available"] is False
         assert status["latest_version"] is None
         assert status["updating"] is False
@@ -40,7 +41,7 @@ class TestUpdateManager:
     def test_check_for_update_available(self, mock_get):
         mock_response = MagicMock()
         mock_response.json.return_value = [
-            {"ref": "refs/tags/v1.1.0"},
+            {"ref": "refs/tags/v9.9.9"},
             {"ref": "refs/tags/v1.0.0"},
         ]
         mock_response.raise_for_status = MagicMock()
@@ -49,7 +50,7 @@ class TestUpdateManager:
         self.um.check_for_update()
         status = self.um.get_status()
         assert status["update_available"] is True
-        assert status["latest_version"] == "1.1.0"
+        assert status["latest_version"] == "9.9.9"
 
     @patch("src.update.requests.get")
     def test_check_for_update_none_available(self, mock_get):

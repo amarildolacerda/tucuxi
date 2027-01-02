@@ -29,7 +29,7 @@ def test_snapshot_info_reaches_mqtt_state_via_db_routing(tmp_path, monkeypatch):
     service.send("1", "entrada", "snapshot_info", "Objetos detectados: truck",
                  routing_channels=channels)
 
-    states = [c for c in calls if c[0][0] == "secur/secur_cam1/state"]
+    states = [c for c in calls if c[0][0] == "tucuxi/camera/cam1/state"]
     assert states and states[-1][1].get("payload") == "ON"
 
 

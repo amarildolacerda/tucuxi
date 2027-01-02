@@ -16,7 +16,8 @@ except ImportError:
     sys.exit(1)
 
 
-def test_ptz(ip, port, user, password, move=False):
+def check_ptz(ip, port, user, password, move=False):
+    # Script manual contra câmera real — não é teste do pytest.
     """Testa capacidades PTZ da câmera."""
     print(f"\n{'='*50}")
     print(f"  Teste PTZ — {ip}:{port}")
@@ -159,7 +160,7 @@ def main():
     parser.add_argument("--move", action="store_true", help="Executa teste de movimento real")
     args = parser.parse_args()
 
-    success = test_ptz(args.ip, args.port, args.user, args.password, args.move)
+    success = check_ptz(args.ip, args.port, args.user, args.password, args.move)
     sys.exit(0 if success else 1)
 
 

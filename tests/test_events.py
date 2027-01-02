@@ -55,6 +55,7 @@ def test_engine_decides_and_alerts(monkeypatch):
     stor = type("S", (), {
         "add_event": lambda *a, **k: 7,
         "update_event_level": lambda *a, **k: True,
+        "update_thumbnail_event_id": lambda *a, **k: True,
     })()
     cm = type("CM", (), {"request_clip": lambda *a, **k: None})()
     eng = AlertRuleEngine(stor, alerts, cm)

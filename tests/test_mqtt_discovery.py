@@ -133,21 +133,18 @@ def test_alarm_mode_telegram_handler():
             # Test armed_home
             alarm_mode_telegram_handler({"alarm_mode": "armed_home"})
             mock_post.assert_called_once()
-            call_kwargs = mock_post.call_args[1]
-            assert "armed_home" in call_kwargs["text"]
-            assert "🏠 Modo Arming Home ativado" in call_kwargs["text"]
+            call_kwargs = mock_post.call_args[1]["data"]
+            assert call_kwargs["text"] == "🔒 Alarme armado"
 
             # Test armed_away
             alarm_mode_telegram_handler({"alarm_mode": "armed_away"})
-            call_kwargs = mock_post.call_args[1]
-            assert "armed_away" in call_kwargs["text"]
-            assert "🚶 Modo Arming Away ativado" in call_kwargs["text"]
+            call_kwargs = mock_post.call_args[1]["data"]
+            assert call_kwargs["text"] == "🔒 Alarme Viagem armado"
 
             # Test disarmed
             alarm_mode_telegram_handler({"alarm_mode": "disarmed"})
-            call_kwargs = mock_post.call_args[1]
-            assert "disarmed" in call_kwargs["text"]
-            assert "🔓 Modo Desarmado ativado" in call_kwargs["text"]
+            call_kwargs = mock_post.call_args[1]["data"]
+            assert call_kwargs["text"] == "🔓 Alarme desarmado"
 
     # Test without credentials (should return early)
     with patch.dict(os.environ, {}, clear=True):

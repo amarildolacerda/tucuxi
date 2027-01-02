@@ -5,6 +5,8 @@
 </p>
 
 > Análise inteligente de situações em câmeras IP — 100% local.
+>
+> **Em produção**, vigiando câmeras de verdade — sem enviar um frame sequer para a nuvem.
 
 O **Tucuxi Monitor** é uma plataforma de monitoramento por vídeo com inteligência artificial que observa suas câmeras IP e detecta situações de segurança — presença, intrusão, fogo, alagamento, objetos abandonados e muito mais — gerando alertas na hora certa, sem depender de nuvem.
 

@@ -518,14 +518,16 @@ def create_app(camera_manager=None, db_path=None, alerts=None, event_bus=None):
         camera = storage.get_camera(camera_id)
         if not camera:
             return jsonify({"error": "Câmera não encontrada"}), 404
-        items = storage.list_camera_thumbnails(camera_id, limit=20)
+        before = request.args.get("before")
+        limit = min(int(request.args.get("limit", 20)), 100)
+        items = storage.list_camera_thumbnails(camera_id, limit=limit, before=before)
         out = []
         for it in items:
             out.append({
                 "id": it["id"],
                 "timestamp": it["timestamp"],
                 "event_type": it["event_type"],
-                "url": f"/thumbnails/{it['id']}/image",
+                "url": f"/thumbnails/{it['id']}/image?t={it['id']}",
                 "event_id": it.get("event_id"),
                 "level": it.get("event_level"),
                 "disposition": it.get("event_disposition"),
@@ -541,7 +543,10 @@ def create_app(camera_manager=None, db_path=None, alerts=None, event_bus=None):
         path = item["path"]
         if not os.path.exists(path):
             return jsonify({"error": "Thumbnail não encontrado"}), 404
-        return send_file(path, mimetype="image/jpeg")
+        resp = send_file(path, mimetype="image/jpeg")
+        resp.headers["Cache-Control"] = "no-store, no-cache, must-revalidate, max-age=0"
+        resp.headers["Pragma"] = "no-cache"
+        return resp
 
     @app.route("/camera/<int:camera_id>/clips")
     def camera_clips(camera_id):
@@ -1505,11 +1510,19 @@ def create_app(camera_manager=None, db_path=None, alerts=None, event_bus=None):
         tag = data.get("tag")
         if not tag:
             return jsonify({"error": "tag é obrigatório"}), 400
-        success, log = _update_manager.apply_update(tag)
+
+        def _run_update():
+            try:
+                _update_manager.apply_update(tag)
+            except Exception:
+                pass  # logging is inside apply_update
+
+        # Run in background so the request returns before service restarts
+        threading.Thread(target=_run_update, daemon=True).start()
         return jsonify({
-            "success": success,
-            "message": "Atualizado com sucesso" if success else "Falha ao atualizar",
-            "log": log,
-        }), 200 if success else 500
+            "success": True,
+            "message": "Atualização iniciada. O sistema irá reiniciar em breve.",
+            "log": [],
+        }), 202
 
     return app
