@@ -44,7 +44,17 @@ O tucuxi é o golfinho de rio amazônico que enxerga por ecolocalização: perce
 
 ## Como começar
 
-Guia completo de instalação e configuração em [docs/technical.md](docs/technical.md). O caminho rápido:
+Guia completo de instalação e configuração em [docs/technical.md](docs/technical.md).
+
+**Instalação em produção (Linux + systemd):**
+
+```bash
+curl -fsSL https://raw.githubusercontent.com/amarildolacerda/tucuxi/main/install.sh | sudo bash
+```
+
+O instalador clona o projeto em `/opt/tucuxi`, cria o serviço `tucuxi` (inicia no boot), sobe com Waitress na porta `8000` e te ajuda a criar o usuário admin.
+
+**Desenvolvimento local / Docker:**
 
 1. `docker compose up --build`
 2. Acesse `http://localhost:8000` e cadastre suas câmeras
